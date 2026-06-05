@@ -1,0 +1,1379 @@
+{
+  "info": {
+    "_postman_id": "f4c3af90-4f5f-4bca-9156-5f40435f4ad0",
+    "name": "Utility Billing System - Accurate Swagger Flow",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Accurate collection for the Spring Boot Utility Billing API. Bills are generated automatically when an operator captures a meter reading; there is no manual /api/bills/generate endpoint."
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const now = new Date();",
+          "const today = now.toISOString().slice(0, 10);",
+          "const localDateTime = now.toISOString().slice(0, 19);",
+          "pm.collectionVariables.set(\"today\", today);",
+          "pm.collectionVariables.set(\"now\", localDateTime);",
+          "pm.environment.set(\"today\", today);",
+          "pm.environment.set(\"now\", localDateTime);"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "financeToken",
+      "value": ""
+    },
+    {
+      "key": "operatorToken",
+      "value": ""
+    },
+    {
+      "key": "customerToken",
+      "value": ""
+    },
+    {
+      "key": "newCustomerEmail",
+      "value": ""
+    },
+    {
+      "key": "newCustomerPhone",
+      "value": ""
+    },
+    {
+      "key": "newCustomerNationalId",
+      "value": ""
+    },
+    {
+      "key": "newCustomerPassword",
+      "value": ""
+    },
+    {
+      "key": "newMeterNumber",
+      "value": ""
+    },
+    {
+      "key": "customerId",
+      "value": ""
+    },
+    {
+      "key": "pendingCustomerId",
+      "value": ""
+    },
+    {
+      "key": "staffUserId",
+      "value": ""
+    },
+    {
+      "key": "meterId",
+      "value": ""
+    },
+    {
+      "key": "readingId",
+      "value": ""
+    },
+    {
+      "key": "billId",
+      "value": ""
+    },
+    {
+      "key": "billReference",
+      "value": ""
+    },
+    {
+      "key": "pendingBillId",
+      "value": ""
+    },
+    {
+      "key": "approvePaymentId",
+      "value": ""
+    },
+    {
+      "key": "rejectPaymentId",
+      "value": ""
+    },
+    {
+      "key": "tariffVersionNumber",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Authentication and Users",
+      "item": [
+        {
+          "name": "Public - Customer Signup",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/signup",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "signup"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullNames\": \"Signup Customer\",\n  \"email\": \"signup.customer@example.com\",\n  \"phoneNumber\": \"+250788223333\",\n  \"nationalId\": \"1199780012345699\",\n  \"address\": \"Kigali, Kicukiro, Gikondo\",\n  \"password\": \"ICEman123\"\n}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Public - Login Admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@utility.rw\",\n  \"password\": \"ICEman123\"\n}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Login returned a token\", function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json();",
+                  "if (body.token) { pm.collectionVariables.set('adminToken', body.token); pm.environment.set('adminToken', body.token); pm.collectionVariables.set('token', body.token); pm.environment.set('token', body.token); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin - List Users",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "users"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (Array.isArray(body) && body.length) { pm.collectionVariables.set(\"staffUserId\", body[0].id); pm.environment.set(\"staffUserId\", body[0].id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin - Get One User By ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/users/{{staffUserId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "users",
+                "{{staffUserId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Admin - Create Staff User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "users"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullNames\": \"Postman Finance\",\n  \"email\": \"{{staffEmail}}\",\n  \"phoneNumber\": \"{{staffPhone}}\",\n  \"password\": \"ICEman123\",\n  \"role\": \"ROLE_FINANCE\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const suffix = String(Date.now()).slice(-7);",
+                  "pm.collectionVariables.set(\"staffEmail\", `finance.${suffix}@utility.rw`);",
+                  "pm.collectionVariables.set(\"staffPhone\", `+25078${suffix}`);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.id) { pm.collectionVariables.set('staffUserId', body.id); pm.environment.set('staffUserId', body.id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin - Update User Status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/users/{{staffUserId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "users",
+                "{{staffUserId}}",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"ACTIVE\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Public - Login Operator",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"operator@utility.rw\",\n  \"password\": \"ICEman123\"\n}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Login returned a token\", function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json();",
+                  "if (body.token) { pm.collectionVariables.set('operatorToken', body.token); pm.environment.set('operatorToken', body.token); pm.collectionVariables.set('token', body.token); pm.environment.set('token', body.token); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Public - Login Finance",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"finance@utility.rw\",\n  \"password\": \"ICEman123\"\n}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Login returned a token\", function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json();",
+                  "if (body.token) { pm.collectionVariables.set('financeToken', body.token); pm.environment.set('financeToken', body.token); pm.collectionVariables.set('token', body.token); pm.environment.set('token', body.token); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Public - Login Seeded Customer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"customer@utility.rw\",\n  \"password\": \"ICEman123\"\n}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Login returned a token\", function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json();",
+                  "if (body.token) { pm.collectionVariables.set('customerToken', body.token); pm.environment.set('customerToken', body.token); pm.collectionVariables.set('token', body.token); pm.environment.set('token', body.token); }"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Customer Management",
+      "item": [
+        {
+          "name": "Admin - Create Active Customer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/customers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "customers"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullNames\": \"Postman Customer\",\n  \"nationalId\": \"{{newCustomerNationalId}}\",\n  \"email\": \"{{newCustomerEmail}}\",\n  \"phoneNumber\": \"{{newCustomerPhone}}\",\n  \"address\": \"Kigali, Gasabo, Remera\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const suffix = String(Date.now()).slice(-7);",
+                  "pm.collectionVariables.set(\"newCustomerEmail\", `postman.customer.${suffix}@example.com`);",
+                  "pm.collectionVariables.set(\"newCustomerPhone\", `+25078${suffix}`);",
+                  "pm.collectionVariables.set(\"newCustomerNationalId\", `119978001${suffix}`);",
+                  "pm.collectionVariables.set(\"newMeterNumber\", `MTR-WTR-${suffix}`);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.id) { pm.collectionVariables.set(\"customerId\", body.id); pm.environment.set(\"customerId\", body.id); }",
+                  "if (body.temporaryPassword) { pm.collectionVariables.set(\"newCustomerPassword\", body.temporaryPassword); pm.environment.set(\"newCustomerPassword\", body.temporaryPassword); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin/Finance/Operator - List Customers",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/customers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "customers"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Admin - List Customers Waiting For Approval",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/customers/pending-approvals",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "customers",
+                "pending-approvals"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (Array.isArray(body) && body.length) { pm.collectionVariables.set(\"pendingCustomerId\", body[0]); pm.environment.set(\"pendingCustomerId\", body[0]); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin - Approve Self Registered Customer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/customers/{{pendingCustomerId}}/approve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "customers",
+                "{{pendingCustomerId}}",
+                "approve"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Admin - Update Customer Status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/customers/{{customerId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "customers",
+                "{{customerId}}",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"ACTIVE\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Meters",
+      "item": [
+        {
+          "name": "Admin/Operator - Create Meter",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/meters",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "meters"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"meterNumber\": \"{{newMeterNumber}}\",\n  \"meterType\": \"WATER\",\n  \"installationDate\": \"2026-02-10\",\n  \"customerId\": {{customerId}}\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.id) { pm.collectionVariables.set('meterId', body.id); pm.environment.set('meterId', body.id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin/Operator/Finance - List Meters",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/meters",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "meters"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Admin/Operator/Finance/Customer - List Customer Meters",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/customers/{{customerId}}/meters",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "customers",
+                "{{customerId}}",
+                "meters"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Admin - Update Meter Status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/meters/{{meterId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "meters",
+                "{{meterId}}",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"ACTIVE\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Tariffs",
+      "item": [
+        {
+          "name": "Admin - Create Tariff Version",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tariffs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tariffs"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"meterType\": \"WATER\",\n  \"tariffType\": \"FLAT\",\n  \"unitPrice\": 88.00,\n  \"fixedServiceCharge\": 1200.00,\n  \"vatPercent\": 18.00,\n  \"latePenaltyPercent\": 6.00,\n  \"paymentDueDays\": 15,\n  \"effectiveFrom\": \"{{today}}\",\n  \"versionNumber\": {{tariffVersionNumber}}\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const version = Number(String(Date.now()).slice(-6));",
+                  "pm.collectionVariables.set(\"tariffVersionNumber\", version);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.id) { pm.collectionVariables.set('tariffId', body.id); pm.environment.set('tariffId', body.id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin/Finance - List Tariffs",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{financeToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tariffs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tariffs"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Meter Readings and Bills",
+      "item": [
+        {
+          "name": "Operator - Capture Meter Reading",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{operatorToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/meter-readings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "meter-readings"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"meterId\": {{meterId}},\n  \"previousReading\": 120.50,\n  \"currentReading\": 190.25\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.id) { pm.collectionVariables.set('readingId', body.id); pm.environment.set('readingId', body.id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin/Operator/Finance - List Meter Readings",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{operatorToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/meter-readings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "meter-readings"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Admin/Finance - List All Bills",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{financeToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bills",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bills"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "const readingId = Number(pm.collectionVariables.get(\"readingId\"));",
+                  "if (Array.isArray(body)) {",
+                  "  const generated = body.find(b => b.readingId === readingId) || body.find(b => b.status === \"PENDING_APPROVAL\");",
+                  "  if (generated) { pm.collectionVariables.set(\"billId\", generated.id); pm.collectionVariables.set(\"billReference\", generated.billReference); pm.environment.set(\"billId\", generated.id); pm.environment.set(\"billReference\", generated.billReference); }",
+                  "  const pending = body.find(b => b.status === \"PENDING_APPROVAL\" && (!generated || b.id !== generated.id));",
+                  "  if (pending) { pm.collectionVariables.set(\"pendingBillId\", pending.id); pm.environment.set(\"pendingBillId\", pending.id); }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin/Finance - Approve Bill",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{financeToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bills/{{billId}}/approve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bills",
+                "{{billId}}",
+                "approve"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Admin/Finance - Disapprove Pending Bill",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{financeToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bills/{{pendingBillId}}/disapprove",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bills",
+                "{{pendingBillId}}",
+                "disapprove"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Demo disapproval from Postman.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Admin/Finance/Customer - Get Customer Bills",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{financeToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/customers/{{customerId}}/bills",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "customers",
+                "{{customerId}}",
+                "bills"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Payments and Customer Portal",
+      "item": [
+        {
+          "name": "Public - Login Newly Created Customer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{newCustomerEmail}}\",\n  \"password\": \"{{newCustomerPassword}}\"\n}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Login returned a token\", function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json();",
+                  "if (body.token) { pm.collectionVariables.set('customerToken', body.token); pm.environment.set('customerToken', body.token); pm.collectionVariables.set('token', body.token); pm.environment.set('token', body.token); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Customer - Submit Payment To Approve",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/payments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "payments"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"billReference\": \"{{billReference}}\",\n  \"amountPaid\": 500.00,\n  \"paymentMethod\": \"MOBILE_MONEY\",\n  \"paymentDate\": \"{{now}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Customer - Submit Payment To Reject",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/payments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "payments"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"billReference\": \"{{billReference}}\",\n  \"amountPaid\": 250.00,\n  \"paymentMethod\": \"CARD\",\n  \"paymentDate\": \"{{now}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Admin/Finance - List Payments",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{financeToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/payments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "payments"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (Array.isArray(body)) {",
+                  "  const pending = body.filter(p => p.paymentStatus === \"PENDING_APPROVAL\");",
+                  "  if (pending[0]) { pm.collectionVariables.set(\"approvePaymentId\", pending[0].id); pm.environment.set(\"approvePaymentId\", pending[0].id); }",
+                  "  if (pending[1]) { pm.collectionVariables.set(\"rejectPaymentId\", pending[1].id); pm.environment.set(\"rejectPaymentId\", pending[1].id); }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin/Finance - List Pending Payment Approvals",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{financeToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/payments/pending-approvals",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "payments",
+                "pending-approvals"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Admin/Finance - Approve Payment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{financeToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/payments/{{approvePaymentId}}/approve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "payments",
+                "{{approvePaymentId}}",
+                "approve"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Admin/Finance - Disapprove Payment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{financeToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/payments/{{rejectPaymentId}}/disapprove",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "payments",
+                "{{rejectPaymentId}}",
+                "disapprove"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Demo rejection from Postman.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Admin/Finance/Customer - Get Customer Payments",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{financeToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/customers/{{customerId}}/payments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "customers",
+                "{{customerId}}",
+                "payments"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Admin/Finance/Customer - Get Customer Notifications",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{financeToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/customers/{{customerId}}/notifications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "customers",
+                "{{customerId}}",
+                "notifications"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Customer - Get My Bills",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/me/bills",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "me",
+                "bills"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Customer - Get My Payments",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/me/payments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "me",
+                "payments"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Customer - Get My Notifications",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/me/notifications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "me",
+                "notifications"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

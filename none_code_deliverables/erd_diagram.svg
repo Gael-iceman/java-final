@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="950" viewBox="0 0 1600 950">
+  <rect width="1600" height="950" fill="#ffffff"/>
+  <text x="800" y="40" text-anchor="middle" font-size="30" font-family="Arial" fill="#1f2937" font-weight="700">
+    Utility Billing System - ERD
+  </text>
+
+  <g font-family="Arial" font-size="13" fill="#111827" stroke="#1f2937" stroke-width="1.5">
+    <rect x="60" y="90" width="240" height="140" fill="#eff6ff"/><text x="75" y="112" font-weight="700">roles</text>
+    <text x="75" y="135">id (PK)</text><text x="75" y="155">name (UNIQUE)</text>
+
+    <rect x="340" y="90" width="290" height="190" fill="#ecfeff"/><text x="355" y="112" font-weight="700">users</text>
+    <text x="355" y="135">id (PK)</text><text x="355" y="155">full_names</text><text x="355" y="175">email (UNIQUE)</text>
+    <text x="355" y="195">phone_number (UNIQUE)</text><text x="355" y="215">password</text><text x="355" y="235">status</text><text x="355" y="255">role_id (FK)</text>
+
+    <rect x="670" y="90" width="300" height="210" fill="#f0fdf4"/><text x="685" y="112" font-weight="700">customers</text>
+    <text x="685" y="135">id (PK)</text><text x="685" y="155">full_names</text><text x="685" y="175">national_id (UNIQUE)</text>
+    <text x="685" y="195">email (UNIQUE)</text><text x="685" y="215">phone_number (UNIQUE)</text><text x="685" y="235">address</text><text x="685" y="255">status</text>
+
+    <rect x="1020" y="90" width="300" height="190" fill="#fff7ed"/><text x="1035" y="112" font-weight="700">meters</text>
+    <text x="1035" y="135">id (PK)</text><text x="1035" y="155">meter_number (UNIQUE)</text><text x="1035" y="175">meter_type</text>
+    <text x="1035" y="195">installation_date</text><text x="1035" y="215">status</text><text x="1035" y="235">customer_id (FK)</text>
+
+    <rect x="60" y="340" width="320" height="200" fill="#f5f3ff"/><text x="75" y="362" font-weight="700">meter_readings</text>
+    <text x="75" y="385">id (PK)</text><text x="75" y="405">meter_id (FK)</text><text x="75" y="425">previous_reading</text>
+    <text x="75" y="445">current_reading</text><text x="75" y="465">reading_date</text><text x="75" y="485">readingMonth, readingYear</text>
+    <text x="75" y="505">UNIQUE (meter_id, readingMonth, readingYear)</text>
+
+    <rect x="430" y="340" width="320" height="220" fill="#fefce8"/><text x="445" y="362" font-weight="700">tariff_versions</text>
+    <text x="445" y="385">id (PK)</text><text x="445" y="405">meter_type</text><text x="445" y="425">tariff_type</text>
+    <text x="445" y="445">unit_price</text><text x="445" y="465">fixed_service_charge</text><text x="445" y="485">vat_percent</text>
+    <text x="445" y="505">late_penalty_percent</text><text x="445" y="525">effective_from</text><text x="445" y="545">version_number (UNIQUE)</text>
+
+    <rect x="800" y="340" width="360" height="270" fill="#fdf2f8"/><text x="815" y="362" font-weight="700">bills</text>
+    <text x="815" y="385">id (PK)</text><text x="815" y="405">bill_reference (UNIQUE)</text><text x="815" y="425">customer_id (FK)</text>
+    <text x="815" y="445">meter_id (FK)</text><text x="815" y="465">reading_id (FK)</text><text x="815" y="485">billingMonth, billingYear</text>
+    <text x="815" y="505">amount_before_tax, tax_amount, total_amount</text><text x="815" y="525">outstanding_balance</text>
+    <text x="815" y="545">status</text><text x="815" y="565">generated_at, due_date</text>
+
+    <rect x="1210" y="340" width="320" height="190" fill="#ecfccb"/><text x="1225" y="362" font-weight="700">payments</text>
+    <text x="1225" y="385">id (PK)</text><text x="1225" y="405">bill_id (FK)</text><text x="1225" y="425">amount_paid</text>
+    <text x="1225" y="445">payment_method</text><text x="1225" y="465">payment_date</text>
+
+    <rect x="980" y="670" width="360" height="190" fill="#f0f9ff"/><text x="995" y="692" font-weight="700">notifications</text>
+    <text x="995" y="715">id (PK)</text><text x="995" y="735">customer_id (FK)</text><text x="995" y="755">bill_id (FK)</text>
+    <text x="995" y="775">message</text><text x="995" y="795">channel</text><text x="995" y="815">created_at</text><text x="995" y="835">sent</text>
+  </g>
+
+  <g stroke="#374151" stroke-width="2">
+    <line x1="300" y1="150" x2="340" y2="150"/>
+    <line x1="970" y1="190" x2="1020" y2="190"/>
+    <line x1="1170" y1="470" x2="1210" y2="430"/>
+    <line x1="1110" y1="610" x2="1110" y2="670"/>
+    <line x1="1170" y1="420" x2="1210" y2="420"/>
+    <line x1="1320" y1="260" x2="950" y2="340"/>
+    <line x1="1160" y1="190" x2="220" y2="340"/>
+  </g>
+</svg>
